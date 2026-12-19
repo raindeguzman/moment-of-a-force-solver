@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statics of Rigid Bodies — Interactive Solver Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      background-color: #F4F7FB;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function App() {
+      const degToRad = (d) => (d * Math.PI) / 180;
+
+      // --- Solver 1: Problem 3.1 (Foot Valve — Horizontal & Vertical Components) ---
+      const [fValve, setFValve] = useState(16);
+      const [alphaValve, setAlphaValve] = useState(28);
+      const [slopeValve, setSlopeValve] = useState(20);
+      const [lenAB, setLenAB] = useState(170);
+
+      const thetaHoriz = alphaValve - slopeValve;
+      const fxValve = fValve * Math.cos(degToRad(thetaHoriz));
+      const fyValve = fValve * Math.sin(degToRad(thetaHoriz));
+      const dxValve = (lenAB / 1000) * Math.cos(degToRad(slopeValve));
+      const dyValve = (lenAB / 1000) * Math.sin(degToRad(slopeValve));
+      const mBValve = fyValve * dxValve + fxValve * dyValve;
+
+      // --- Solver 2: Problem 3.3 (Crowbar Removing a Nail) ---
+      const [fNail, setFNail] = useState(200);
+      const [dNail, setDNail] = useState(4);
+      const [lenHandle, setLenHandle] = useState(18);
+      const [angHandle, setAngHandle] = useState(70);
+      const [alphaCrowbar, setAlphaCrowbar] = useState(10);
+
+      const mBNail = fNail * dNail;
+      const dPerpCrowbar = lenHandle * Math.sin(degToRad(90 - (20 - alphaCrowbar)));
+      const pAlpha = dPerpCrowbar !== 0 ? mBNail / dPerpCrowbar : 0;
+      const pMinCrowbar = lenHandle !== 0 ? mBNail / lenHandle : 0;
+
+      // --- Solver 3: Problem 3.4 (Rectangular Plate with 300-N Force at A) ---
+      const [fPlate, setFPlate] = useState(300);
+      const [angPlate, setAngPlate] = useState(25);
+      const [plateHeight, setPlateHeight] = useState(200);
+      const [pinDx, setPinDx] = useState(100);
+      const [dRight, setDRight] = useState(200);
+
+      const fxPlate = fPlate * Math.cos(degToRad(angPlate));
+      const fyPlate = fPlate * Math.sin(degToRad(angPlate));
+      const mDPlate = (fxPlate * (plateHeight / 1000)) - (fyPlate * (pinDx / 1000));
+      const distBD = Math.sqrt(Math.pow(dRight / 1000, 2) + Math.pow(plateHeight / 1000, 2));
+      const pMinB = distBD !== 0 ? Math.abs(mDPlate) / distBD : 0;
+
+      const inputClass =
+        "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
+
+      const definitions = [
+        {
+          title: "Moment of a Force (M)",
+          desc: "The rotational tendency of a force about a fixed point or axis, equal to the force magnitude multiplied by the perpendicular lever arm distance.",
+          tag: "M = F · d⊥",
+        },
+        {
+          title: "Varignon's Theorem",
+          desc: "The moment of a force about a point equals the algebraic sum of the moments of its rectangular (x and y) components about the same point.",
+          tag: "M = Fy·dx − Fx·dy",
+        },
+        {
+          title: "Lever Arm (d⊥)",
+          desc: "The shortest (perpendicular) distance from the moment center to the line of action of the applied force.",
+          tag: "d⊥ = r · sin θ",
+        },
+        {
+          title: "Sense of Rotation",
+          desc: "Indicates whether a moment tends to turn a body counterclockwise (CCW, positive) or clockwise (CW, negative) about the pivot.",
+          tag: "↺ (+) CCW | ↻ (−) CW",
+        },
+        {
+          title: "Smallest Force Condition",
+          desc: "To produce a required moment using the minimum possible force magnitude, the force must be applied perpendicular to the position vector r.",
+          tag: "Fmin = M / r (at 90°)",
+        },
+        {
+          title: "Equivalent Moments",
+          desc: "Two different forces acting at different points or angles can produce the exact same turning effect about a given pivot.",
+          tag: "M1 = M2",
+        },
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <header className="bg-[#0B2239] text-white border-b-4 border-[#FACC15]">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6 py-6">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Statics of Rigid Bodies — Interactive Solver Portfolio
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-200">
+                Student Name: <span className="font-semibold">DE GUZMAN, RAIN ALLESANDRA M.</span> | Section: BSCE 2110 | Topic: Moment of a Force | Units: N, lb, mm, in, m
+              </p>
+            </div>
+          </header>
+
+          <main className="mx-auto max-w-5xl w-full px-4 sm:px-6 py-8 space-y-8 flex-1">
+            <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+              <div className="pb-4 border-b border-slate-200 mb-6">
+                <h2 className="text-xl font-extrabold text-[#0B2239]">
+                  Key Definitions: Moment of a Force
+                </h2>
+                <span className="mt-2 inline-block rounded-md bg-[#EBF3FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                  Source: Beer &amp; Johnston Statics Reference — Chapter 3: Rigid Bodies
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                {definitions.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                  >
+                    <div>
+                      <h3 className="text-sm font-bold text-[#0B2239] mb-2">
+                        {item.title}
+                      </h3>
+                      <p className="text-[13px] leading-relaxed text-slate-600 mb-4">
+                        {item.desc}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="inline-block rounded bg-[#EBF3FF] px-2.5 py-1 text-xs font-bold text-[#1D4ED8]">
+                        {item.tag}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg bg-[#F4F7FB] border-l-4 border-[#0B2239] p-5">
+                <h3 className="text-sm font-extrabold text-[#0B2239] mb-2.5">
+                  Key Moment Calculation Summary
+                </h3>
+                <ul className="list-disc pl-5 space-y-1.5 text-[13px] text-slate-700">
+                  <li>
+                    <strong className="text-slate-900">Component Method:</strong>{" "}
+                    Resolve angled forces into horizontal (F<sub>x</sub>) and vertical (F<sub>y</sub>) components, then multiply each by its perpendicular distance to the pivot.
+                  </li>
+                  <li>
+                    <strong className="text-slate-900">Sign Convention:</strong>{" "}
+                    Counterclockwise (↺) moments are positive (+), while clockwise (↻) moments are negative (−).
+                  </li>
+                  <li>
+                    <strong className="text-slate-900">Minimum Force:</strong>{" "}
+                    The smallest force that achieves a target moment acts at 90° to the line connecting the pivot and the point of application.
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            {/* Solver 1: Problem 3.1 (Foot Valve) */}
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+              <div>
+                <h2 className="text-xl font-extrabold text-[#0B2239]">
+                  Solver 1: Foot Valve Moment About Hinge B
+                </h2>
+                <span className="mt-1.5 inline-block rounded-md bg-[#EBF3FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                  Source: Beer &amp; Johnston Problem 3.1 — Rectangular Components Method
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 flex flex-col items-center">
+                  <svg viewBox="0 0 340 165" className="w-full max-w-xs h-auto">
+                    <line x1="25" y1="130" x2="315" y2="130" stroke="#334155" strokeWidth="3" />
+                    <line x1="55" y1="52" x2="295" y2="128" stroke="#0284C7" strokeWidth="7" strokeLinecap="round" />
+                    <circle cx="220" cy="105" r="7" fill="#CBD5E1" stroke="#0F172A" strokeWidth="2" />
+                    <text x="225" y="92" fontSize="11" fontWeight="bold" fill="#0F172A">B</text>
+                    <text x="40" y="54" fontSize="11" fontWeight="bold" fill="#0F172A">A</text>
+                    <text x="302" y="124" fontSize="11" fontWeight="bold" fill="#0F172A">C</text>
+                    <line x1="125" y1="36" x2="58" y2="51" stroke="#DC2626" strokeWidth="2.5" />
+                    <polygon points="58,51 68,44 69,54" fill="#DC2626" />
+                    <text x="92" y="29" fontSize="11" fontWeight="bold" fill="#DC2626">{fValve} N</text>
+                    <text x="135" y="70" fontSize="10" fontWeight="bold" fill="#475569">{lenAB} mm</text>
+                    <text x="65" y="88" fontSize="10" fill="#334155">{slopeValve}°</text>
+                  </svg>
+                  <p className="text-[11px] text-slate-500 mt-2">
+                    Force angle relative to horizontal = α − {slopeValve}° = {thetaHoriz.toFixed(1)}°.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Applied Force F (N)
+                    </label>
+                    <input type="number" step="1" value={fValve} onChange={(e) => setFValve(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Angle α (°)
+                    </label>
+                    <input type="number" step="1" value={alphaValve} onChange={(e) => setAlphaValve(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Lever Slope (°)
+                    </label>
+                    <input type="number" step="1" value={slopeValve} onChange={(e) => setSlopeValve(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Distance AB (mm)
+                    </label>
+                    <input type="number" step="5" value={lenAB} onChange={(e) => setLenAB(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-blue-100 bg-[#F0F6FF] p-4 space-y-1.5 text-sm">
+                <h3 className="font-bold text-[#0B2239] mb-2">Step-by-Step Moment Calculation</h3>
+                <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                  <li>
+                    <strong>Force Components:</strong> F<sub>x</sub> = {fValve} cos({thetaHoriz}°) = <strong>{fxValve.toFixed(2)} N ←</strong>, F<sub>y</sub> = {fValve} sin({thetaHoriz}°) = <strong>{fyValve.toFixed(2)} N ↓</strong>
+                  </li>
+                  <li>
+                    <strong>Moment Arms to B:</strong> d<sub>x</sub> = {(lenAB / 1000).toFixed(3)} cos({slopeValve}°) = <strong>{dxValve.toFixed(4)} m</strong>, d<sub>y</sub> = <strong>{dyValve.toFixed(4)} m</strong>
+                  </li>
+                  <li>
+                    <strong>Moment About B (↺ +):</strong> M<sub>B</sub> = F<sub>y</sub>(d<sub>x</sub>) + F<sub>x</sub>(d<sub>y</sub>) = <strong>{mBValve.toFixed(3)} N·m ↺</strong>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Horizontal Component (F<sub>x</sub>)</div>
+                  <div className="text-2xl font-bold">{fxValve.toFixed(2)} N</div>
+                </div>
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Vertical Component (F<sub>y</sub>)</div>
+                  <div className="text-2xl font-bold">{fyValve.toFixed(2)} N</div>
+                </div>
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Moment About B (M<sub>B</sub>)</div>
+                  <div className="text-2xl font-bold">{mBValve.toFixed(3)} N·m ↺</div>
+                </div>
+              </div>
+            </section>
+
+            {/* Solver 2: Problem 3.3 (Crowbar Removing a Nail) */}
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+              <div>
+                <h2 className="text-xl font-extrabold text-[#0B2239]">
+                  Solver 2: Crowbar Moment &amp; Minimum Pulling Force
+                </h2>
+                <span className="mt-1.5 inline-block rounded-md bg-[#EBF3FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                  Source: Beer &amp; Johnston Problem 3.3 — Equivalent Moment About Pivot B
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 flex flex-col items-center">
+                  <svg viewBox="0 0 320 190" className="w-full max-w-xs h-auto">
+                    <rect x="60" y="150" width="200" height="14" fill="#FED7AA" stroke="#9A3412" strokeWidth="1.5" />
+                    <line x1="125" y1="35" x2="185" y2="148" stroke="#0284C7" strokeWidth="6" strokeLinecap="round" />
+                    <line x1="185" y1="148" x2="115" y2="148" stroke="#0284C7" strokeWidth="6" strokeLinecap="round" />
+                    <text x="108" y="38" fontSize="11" fontWeight="bold" fill="#0F172A">A</text>
+                    <text x="193" y="145" fontSize="11" fontWeight="bold" fill="#0F172A">B</text>
+                    <text x="98" y="145" fontSize="11" fontWeight="bold" fill="#0F172A">C</text>
+                    <line x1="127" y1="35" x2="225" y2="55" stroke="#DC2626" strokeWidth="2.5" />
+                    <polygon points="225,55 214,48 216,58" fill="#DC2626" />
+                    <text x="230" y="60" fontSize="12" fontWeight="bold" fill="#DC2626">P</text>
+                    <text x="145" y="178" textAnchor="middle" fontSize="10" fill="#475569">{dNail} in.</text>
+                    <text x="172" y="95" fontSize="10" fontWeight="bold" fill="#475569">{lenHandle} in.</text>
+                  </svg>
+                  <p className="text-[11px] text-slate-500 mt-2">
+                    Handle inclined at {angHandle}° above horizontal; P applied at α = {alphaCrowbar}° below horizontal.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Nail Force F<sub>C</sub> (lb)
+                    </label>
+                    <input type="number" step="10" value={fNail} onChange={(e) => setFNail(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Distance BC (in.)
+                    </label>
+                    <input type="number" step="0.5" value={dNail} onChange={(e) => setDNail(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Handle Length AB (in.)
+                    </label>
+                    <input type="number" step="1" value={lenHandle} onChange={(e) => setLenHandle(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Force Angle α (°)
+                    </label>
+                    <input type="number" step="1" value={alphaCrowbar} onChange={(e) => setAlphaCrowbar(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-blue-100 bg-[#F0F6FF] p-4 space-y-1.5 text-sm">
+                <h3 className="font-bold text-[#0B2239] mb-2">Step-by-Step Moment Calculation</h3>
+                <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                  <li>
+                    <strong>(a) Moment of Nail Force:</strong> M<sub>B</sub> = {fNail} lb × {dNail} in. = <strong>{mBNail.toFixed(0)} lb·in. ↻</strong>
+                  </li>
+                  <li>
+                    <strong>(b) Force P at α = {alphaCrowbar}°:</strong> d<sub>⊥</sub> = {lenHandle} cos({(90 - angHandle - alphaCrowbar).toFixed(0)}°) = <strong>{dPerpCrowbar.toFixed(2)} in.</strong> → P = <strong>{pAlpha.toFixed(1)} lb</strong>
+                  </li>
+                  <li>
+                    <strong>(c) Smallest Force P (⊥ to AB):</strong> P<sub>min</sub> = {mBNail.toFixed(0)} / {lenHandle} = <strong>{pMinCrowbar.toFixed(1)} lb</strong>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Moment About B (M<sub>B</sub>)</div>
+                  <div className="text-2xl font-bold">{mBNail.toFixed(0)} lb·in. ↻</div>
+                </div>
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Force P (α = {alphaCrowbar}°)</div>
+                  <div className="text-2xl font-bold">{pAlpha.toFixed(1)} lb</div>
+                </div>
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Smallest Force (P<sub>min</sub>)</div>
+                  <div className="text-2xl font-bold">{pMinCrowbar.toFixed(1)} lb</div>
+                </div>
+              </div>
+            </section>
+
+            {/* Solver 3: Problem 3.4 (Rectangular Plate) */}
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+              <div>
+                <h2 className="text-xl font-extrabold text-[#0B2239]">
+                  Solver 3: Rectangular Plate Moment About Pin D
+                </h2>
+                <span className="mt-1.5 inline-block rounded-md bg-[#EBF3FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                  Source: Beer &amp; Johnston Problem 3.4 — Moment About Pin D &amp; Smallest Force at B
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 flex flex-col items-center">
+                  <svg viewBox="0 0 340 185" className="w-full max-w-xs h-auto">
+                    <rect x="70" y="35" width="210" height="115" fill="#E0F2FE" stroke="#0369A1" strokeWidth="2" />
+                    <circle cx="140" cy="35" r="7" fill="#CBD5E1" stroke="#0F172A" strokeWidth="2" />
+                    <text x="140" y="22" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#0F172A">D</text>
+                    <text x="58" y="156" fontSize="11" fontWeight="bold" fill="#0F172A">A</text>
+                    <text x="286" y="156" fontSize="11" fontWeight="bold" fill="#0F172A">B</text>
+                    <line x1="25" y1="170" x2="68" y2="151" stroke="#DC2626" strokeWidth="2.5" />
+                    <polygon points="68,151 57,151 62,159" fill="#DC2626" />
+                    <text x="22" y="150" fontSize="10" fontWeight="bold" fill="#DC2626">{fPlate} N</text>
+                    <line x1="140" y1="35" x2="280" y2="150" stroke="#059669" strokeWidth="1.5" strokeDasharray="4" />
+                    <text x="105" y="52" fontSize="10" fill="#334155">{pinDx} mm</text>
+                    <text x="208" y="52" fontSize="10" fill="#334155">{dRight} mm</text>
+                    <text x="35" y="95" fontSize="10" fill="#334155">{plateHeight} mm</text>
+                  </svg>
+                  <p className="text-[11px] text-slate-500 mt-2">
+                    Diagonal distance d<sub>BD</sub> = {(distBD * 1000).toFixed(1)} mm.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Applied Force at A (N)
+                    </label>
+                    <input type="number" step="10" value={fPlate} onChange={(e) => setFPlate(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Angle Above Horiz. (°)
+                    </label>
+                    <input type="number" step="1" value={angPlate} onChange={(e) => setAngPlate(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Plate Height (mm)
+                    </label>
+                    <input type="number" step="10" value={plateHeight} onChange={(e) => setPlateHeight(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Pin D from Left (mm)
+                    </label>
+                    <input type="number" step="10" value={pinDx} onChange={(e) => setPinDx(Number(e.target.value) || 0)} className={inputClass} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-blue-100 bg-[#F0F6FF] p-4 space-y-1.5 text-sm">
+                <h3 className="font-bold text-[#0B2239] mb-2">Step-by-Step Moment Calculation</h3>
+                <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                  <li>
+                    <strong>Force Components at A:</strong> F<sub>x</sub> = <strong>{fxPlate.toFixed(1)} N →</strong>, F<sub>y</sub> = <strong>{fyPlate.toFixed(1)} N ↑</strong>
+                  </li>
+                  <li>
+                    <strong>(a) Moment About D (↺ +):</strong> M<sub>D</sub> = F<sub>x</sub>({(plateHeight / 1000).toFixed(2)}) − F<sub>y</sub>({(pinDx / 1000).toFixed(2)}) = <strong>{mDPlate.toFixed(2)} N·m ↺</strong>
+                  </li>
+                  <li>
+                    <strong>(b) Smallest Force at B:</strong> d<sub>BD</sub> = <strong>{distBD.toFixed(3)} m</strong> → P<sub>min</sub> = |M<sub>D</sub>| / d<sub>BD</sub> = <strong>{pMinB.toFixed(1)} N</strong>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Moment About D (M<sub>D</sub>)</div>
+                  <div className="text-2xl font-bold">{mDPlate.toFixed(1)} N·m ↺</div>
+                </div>
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Distance BD (d<sub>BD</sub>)</div>
+                  <div className="text-2xl font-bold">{(distBD * 1000).toFixed(1)} mm</div>
+                </div>
+                <div className="rounded-lg bg-[#0B2239] p-4 text-white">
+                  <div className="text-xs text-slate-300 mb-1">Smallest Force at B</div>
+                  <div className="text-2xl font-bold">{pMinB.toFixed(1)} N</div>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <footer className="text-center text-xs text-slate-400 py-6">
+            Statics of Rigid Bodies — Interactive Moment of a Force Solver Portfolio
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
